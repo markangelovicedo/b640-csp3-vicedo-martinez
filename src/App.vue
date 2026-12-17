@@ -1,0 +1,28 @@
+<script>
+  import NavbarComponent from './components/NavBarComponent.vue';
+  import { useGlobalStore } from './stores/global.js';
+  import { onBeforeMount } from 'vue';
+
+    export default {
+      components: {
+        NavbarComponent
+      },
+      setup() {
+        const { getUserDetails } = useGlobalStore();
+
+        onBeforeMount(() => getUserDetails(localStorage.getItem("token")));
+      }
+    }
+</script>
+
+<template>
+
+  <NavbarComponent />
+
+
+  <router-view />
+</template>
+
+<style scoped>
+
+</style>
