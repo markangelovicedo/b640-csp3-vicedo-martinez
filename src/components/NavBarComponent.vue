@@ -37,6 +37,13 @@
           >
               Products
           </router-link>
+          <router-link
+              v-if="globalStore.user.token && globalStore.user.isAdmin === true"
+              :to="{ name: 'AdminDashboard' }"
+              class="nav-link fw-bold"
+          >
+              <i class="bi bi-speedometer2"></i> ADMIN DASHBOARD
+          </router-link>
           <router-link to="/cart" class="nav-link">
               <i class="bi bi-cart3"></i> CART
           </router-link>

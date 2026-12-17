@@ -1,100 +1,83 @@
 
 <script setup>
+   
+import { watch, ref, onBeforeMount } from 'vue';
+import { Notyf } from 'notyf';
+import api from '../api.js';
+import { useGlobalStore } from '../stores/global.js';
+import { useRouter } from 'vue-router';
 
-    
-    import { watch, ref, onBeforeMount  } from 'vue';
-    import { Notyf } from 'notyf';
+const router = useRouter();
+const globalStore = useGlobalStore();
 
-    import axios from 'axios';
-    import api from '../api.js';
+const email = ref("");
+const password = ref("");
+const isEnabled = ref(false);
 
-    import { useGlobalStore } from '../stores/global.js';
+const notyf = new Notyf();
 
-    import { useRouter } from 'vue-router';
+watch([email, password], (currentValue) => {
+    isEnabled.value = currentValue.every(input => input !== "");
+});
 
-    const router = useRouter();
+async function handleSubmit(e) {
 
-    const { getUserDetails } = useGlobalStore();
+    e.preventDefault();
 
-    const {user} = useGlobalStore();
-    
-    const email = ref("");
-    const password = ref("");
-    const isEnabled = ref(false);
+    try {
 
-    const notyf = new Notyf();
+        let res = await api.post('/users/login', {
+            email: email.value,
+            password: password.value
+        });
 
-    const mockUsers = [
-    {
-        email: 'admin@mail.com',
-        password: 'admin123',
-        isAdmin: true
-    },
-    {
-        email: 'user@test.com',
-        password: 'user123',
-        isAdmin: false
-    }
-];
+        if (res.data) {
 
-    watch([email,password], (currentValue, oldValue) => {
+            localStorage.setItem("token", res.data.access);
 
-        if(currentValue.every(input => input !== "")){
-            isEnabled.value = true
-        } else {
-            isEnabled.value = false
-        }
-    });
+            // Get the logged-in user's information
+            await globalStore.getUserDetails(res.data.access);
 
-    async function handleSubmit(e){
+            notyf.success("Login Successful");
 
-        e.preventDefault();
+            email.value = "";
+            password.value = "";
 
-        try {
+            // Redirect depending on user role
+            if (globalStore.user.isAdmin === true) {
 
-            /*
-            let res = await axios.post('http://localhost:4000/users/login', {
-                email: email.value,
-                password: password.value
-            })
-            */
-            let res = await api.post('/users/login', {
-                email: email.value,
-                password: password.value
-            })
+                router.push({ name: 'AdminDashboard' });
 
-            if(res.data) {
-
-                notyf.success("Login Successful");
-
-                
-                //localStorage.setItem("email", email.value);
-                localStorage.setItem("token", res.data.access);
-
-                //getUserDetails(email.value);
-                getUserDetails(res.data.access);
-
-                email.value = "";
-                password.value = "";
-
-                router.push({ path: '/'})
-            }
-
-        } catch(e) {
-
-            if(e.response.status === 404 || e.response.status === 401 || e.response.status === 400) {
-                notyf.error(e.response.data.message);
             } else {
-                notyf.error("Login Failed. Please contact administrator.")
-            }
-        }
-    }
 
-    onBeforeMount(()=>{
-        if(user.token){
-            router.push({path: "/"})
+                router.push({ name: 'Home' });
+
+            }
+
         }
-    })
+
+    } catch (e) {
+
+        localStorage.removeItem("token");
+
+        if (e.response && (
+            e.response.status === 404 
+            e.response.status === 401 
+            e.response.status === 400
+        )) {
+            notyf.error(e.response.data.message);
+        } else {
+            notyf.error("Login Failed. Please contact administrator.");
+        }
+
+    }
+}
+
+onBeforeMount(() => {
+    if (globalStore.user.token) {
+        router.push({ name: 'Home' });
+    }
+});
 </script>
 
 <template>
