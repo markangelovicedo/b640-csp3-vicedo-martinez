@@ -108,7 +108,7 @@ async function handleSubmit(e) {
 
     try {
 
-        console.log("Checking email...");
+   /*     console.log("Checking email...");
 
         await api.post('/users/check-email', {
             email: email.value
@@ -117,7 +117,7 @@ async function handleSubmit(e) {
         console.log("Email check successful");
 
         console.log("Registering account...");
-
+*/
         let response = await api.post('/users/register', {
             firstName: firstName.value,
             lastName: lastName.value,
