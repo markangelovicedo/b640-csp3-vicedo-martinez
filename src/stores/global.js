@@ -12,22 +12,30 @@ export const useGlobalStore = defineStore('global', () => {
 	})
 
 	async function getUserDetails(token) {
-
 	    if (!token) {
 	        user.token = null;
 	        user.email = null;
 	        user.isAdmin = null;
-
 	        return;
 	    }
 
 	    user.token = token;
 
-	    let { data } = await api.get('/users/details');
+	    try {
+	        let { data } = await api.get('/users/details');
 
-	    user.email = data.email;
-	    user.isAdmin = data.isAdmin;
+	        console.log('USER DETAILS RESPONSE:', data);
 
+	        user.email = data.email;
+	        user.isAdmin = data.isAdmin;
+
+	        console.log('USER EMAIL:', user.email);
+	        console.log('USER IS ADMIN:', user.isAdmin);
+
+	    } catch (error) {
+	        console.error('GET USER DETAILS ERROR:', error.response?.data || error.message);
+	        throw error;
+	    }
 	}
 
 	function logout() {
