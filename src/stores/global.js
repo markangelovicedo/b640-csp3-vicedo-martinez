@@ -1,54 +1,70 @@
+
 import { defineStore } from 'pinia';
 import { reactive } from 'vue';
-
 import api from '../api.js';
 
 export const useGlobalStore = defineStore('global', () => {
 
-	let user = reactive({
-		token: localStorage.getItem('token'),
-		email: null,
-		isAdmin: null
-	})
+    const user = reactive({
+        token: localStorage.getItem('token'),
+        email: null,
+        isAdmin: null
+    });
 
-	async function getUserDetails(token) {
-	    if (!token) {
-	        user.token = null;
-	        user.email = null;
-	        user.isAdmin = null;
-	        return;
-	    }
+    let userDetailsRequest = null;
 
-	    user.token = token;
+    async function getUserDetails(token) {
 
-	    try {
-	        let { data } = await api.get('/users/details');
+        if (!token) {
+            user.token = null;
+            user.email = null;
+            user.isAdmin = null;
+            userDetailsRequest = null;
+            return;
+        }
 
-	        console.log('USER DETAILS RESPONSE:', data);
+        // Reuse the ongoing request if one already exists
+        if (userDetailsRequest) {
+            return userDetailsRequest;
+        }
 
-	        user.email = data.email;
-	        user.isAdmin = data.isAdmin;
+        user.token = token;
 
-	        console.log('USER EMAIL:', user.email);
-	        console.log('USER IS ADMIN:', user.isAdmin);
+        userDetailsRequest = (async () => {
+            try {
+                const { data } = await api.get('/users/details');
 
-	    } catch (error) {
-	        console.error('GET USER DETAILS ERROR:', error.response?.data || error.message);
-	        throw error;
-	    }
-	}
+                user.email = data.email;
+                user.isAdmin = data.isAdmin;
 
-	function logout() {
-	    localStorage.removeItem('token');
+                return data;
 
-	    user.token = null;
-	    user.email = null;
-	    user.isAdmin = null;
-	}
+            } catch (error) {
+                user.email = null;
+                user.isAdmin = null;
+                throw error;
 
-	return {
-		user,
-		getUserDetails,
-		logout
-	}
-})
+            } finally {
+                userDetailsRequest = null;
+            }
+        })();
+
+        return userDetailsRequest;
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+
+        user.token = null;
+        user.email = null;
+        user.isAdmin = null;
+
+        userDetailsRequest = null;
+    }
+
+    return {
+        user,
+        getUserDetails,
+        logout
+    };
+});
