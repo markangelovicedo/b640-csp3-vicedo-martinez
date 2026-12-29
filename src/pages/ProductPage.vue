@@ -46,11 +46,11 @@ const products = computed(() => productStore.activeProducts);
                             {{ product.brand }}
                         </p>
 
-                        <div class="d-flex justify-content-between align-items-center">
+                        <h5>
+                            ₱{{ product.price.toLocaleString() }}
+                        </h5>
 
-                            <h5>
-                                ₱{{ product.price.toLocaleString() }}
-                            </h5>
+                        <div class="d-flex justify-content-between align-items-center">
 
                             <p class="mb-0">
                                 Stock: {{ product.stock }}
