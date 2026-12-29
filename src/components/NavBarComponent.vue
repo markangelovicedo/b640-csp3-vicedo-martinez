@@ -62,9 +62,9 @@ import { useGlobalStore } from '../stores/global';
 const router = useRouter();
 const globalStore = useGlobalStore();
 
-console.log('Token:', globalStore.user.token);
-console.log('isAdmin:', globalStore.user.isAdmin);
-console.log('Show Products:', globalStore.user.isAdmin !== true);
+console.log('CURRENT USER:', globalStore.user);
+console.log('IS ADMIN:', globalStore.user.isAdmin);
+console.log('SHOW PRODUCTS:', globalStore.user.isAdmin !== true);
 
 function handleLogout() {
     globalStore.logout();
