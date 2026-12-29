@@ -12,7 +12,10 @@
       <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
         <div class="navbar-nav ms-auto">
 
-          <router-link :to="{ name: 'Register' }" class="nav-link">
+          <router-link 
+          v-if="!globalStore.user.token"
+          :to="{ name: 'Register' }"
+          class="nav-link">
             Register
           </router-link>
 
