@@ -32,6 +32,7 @@
               Logout
           </button>
           <router-link
+              v-if="!globalStore.user.token || globalStore.user.isAdmin === false"
               :to="{ name: 'Products' }"
               class="nav-link"
           >
