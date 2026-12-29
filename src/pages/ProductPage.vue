@@ -27,10 +27,7 @@ const products = computed(() => productStore.activeProducts);
                 :key="product.id"
             >
 
-                <router-link
-                    :to="{ name: 'ProductCatalog', params: { id: product.id } }"
-                    class="card h-100 text-decoration-none text-dark"
-                >
+                <div class="card h-100 text-dark">
 
                     <img
                         :src="product.image"
@@ -59,7 +56,7 @@ const products = computed(() => productStore.activeProducts);
 
                     </div>
 
-                </router-link>
+                </div>
 
             </div>
 
