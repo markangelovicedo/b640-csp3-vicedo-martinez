@@ -1,28 +1,36 @@
 <script>
-  import NavbarComponent from './components/NavBarComponent.vue';
-  import { useGlobalStore } from './stores/global.js';
-  import { onBeforeMount } from 'vue';
+import NavbarComponent from './components/NavBarComponent.vue';
+import { useGlobalStore } from './stores/global.js';
+import { onBeforeMount, ref } from 'vue';
 
-    export default {
-      components: {
-        NavbarComponent
-      },
-      setup() {
-        const { getUserDetails } = useGlobalStore();
+export default {
+  components: { NavbarComponent },
 
-        onBeforeMount(() => getUserDetails(localStorage.getItem("token")));
+  setup() {
+    const globalStore = useGlobalStore();
+    const isAuthReady = ref(false);
+
+    onBeforeMount(async () => {
+      try {
+        await globalStore.getUserDetails(
+          localStorage.getItem("token")
+        );
+      } catch (error) {
+        console.error('Authentication initialization failed:', error);
+        globalStore.logout();
+      } finally {
+        isAuthReady.value = true;
       }
-    }
+    });
+
+    return { isAuthReady };
+  }
+}
 </script>
 
 <template>
-
-  <NavbarComponent />
-
-
+  <NavbarComponent v-if="isAuthReady" />
   <router-view />
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>
