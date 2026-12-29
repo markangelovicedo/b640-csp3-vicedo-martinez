@@ -53,6 +53,12 @@ const products = computed(() => productStore.activeProducts);
                         <p>
                             Stock: {{ product.stock }}
                         </p>
+                        <router-link
+                            :to="{ name: 'ProductCatalog', params: { id: product.id } }"
+                            class="btn btn-primary"
+                        >
+                            View Details
+                        </router-link>
 
                     </div>
 
