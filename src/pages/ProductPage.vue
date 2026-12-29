@@ -46,19 +46,24 @@ const products = computed(() => productStore.activeProducts);
                             {{ product.brand }}
                         </p>
 
-                        <h5>
-                            ₱{{ product.price.toLocaleString() }}
-                        </h5>
+                        <div class="d-flex justify-content-between align-items-center">
 
-                        <p>
-                            Stock: {{ product.stock }}
-                        </p>
-                        <router-link
-                            :to="{ name: 'ProductCatalog', params: { id: product.id } }"
-                            class="btn btn-primary"
-                        >
-                            View Details
-                        </router-link>
+                            <h5>
+                                ₱{{ product.price.toLocaleString() }}
+                            </h5>
+
+                            <p class="mb-0">
+                                Stock: {{ product.stock }}
+                            </p>
+
+                            <router-link
+                                :to="{ name: 'ProductCatalog', params: { id: product.id } }"
+                                class="btn btn-primary"
+                            >
+                                View Details
+                            </router-link>
+
+                        </div>
 
                     </div>
 
