@@ -61,8 +61,8 @@ async function handleSubmit(e) {
         localStorage.removeItem("token");
 
         if (e.response && (
-            e.response.status === 404 
-            e.response.status === 401 
+            e.response.status === 404 ||
+            e.response.status === 401 ||
             e.response.status === 400
         )) {
             notyf.error(e.response.data.message);
